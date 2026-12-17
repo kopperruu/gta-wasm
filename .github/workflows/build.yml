@@ -1,11 +1,9 @@
-name: Build C++ Web Game
+yaml
+name: Build C++ Game to HTML
 
 on:
   push:
-    branches: [ main ]
-
-permissions:
-  contents: write
+    branches: [ main, master ]
 
 jobs:
   build:
@@ -17,13 +15,13 @@ jobs:
       - name: Setup Emscripten
         uses: mymindstorm/setup-emsdk@v14
 
-      - name: Compile C++ to HTML
+      - name: Compile C++ to WebAssembly/HTML
         run: |
-          mkdir dist
-          emcc main.cpp -o dist/index.html -s USE_SDL=2 -O2
+          mkdir -p public
+          emcc main.cpp -o public/index.html -s USE_SDL=2 -O2
 
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          publish_dir: ./public
