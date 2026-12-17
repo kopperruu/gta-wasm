@@ -1,14 +1,29 @@
-name: Build Wasm Game
-on: [push]
+name: Build C++ Web Game
+
+on:
+  push:
+    branches: [ main ]
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: mymindstorm/setup-emsdk@v14
-      - run: emcc main.cpp -O2 -s USE_SDL=2 -o index.html
-      - uses: stefanzweifel/git-auto-commit-action@v5
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+
+      - name: Compile C++ to HTML
+        run: |
+          mkdir dist
+          emcc main.cpp -o dist/index.html -s USE_SDL=2 -O2
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          commit_message: "Build HTML5 WebAssembly game"
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
